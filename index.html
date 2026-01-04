@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四年級推理闖關（6關貼紙版）</title>
+<style>
+  :root {
+    --primary-color: #4a90e2;
+    --success-color: #2e7d32;
+    --error-color: #c62828;
+    --bg-color: #eef2f5;
+    --card-bg: #ffffff;
+    --sticker-bg: #fff9c4;
+    --sticker-border: #fbc02d;
+  }
+
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    background-color: var(--bg-color);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #333;
+    min-height: 100vh;
+  }
+
+  h1 {
+    color: #333;
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  }
+
+  /* 規則區塊 */
+  .rules-box {
+    background: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    max-width: 600px;
+    width: 100%;
+    box-sizing: border-box;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--primary-color);
+  }
+
+  /* 強化後的貼紙顯示區 */
+  .sticker-panel {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    border: 3px solid #ff9800;
+    padding: 10px 25px;
+    border-radius: 50px;
+    font-size: 1.3rem;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transform-origin: center;
+  }
+
+  .sticker-icon {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+  }
+
+  #stickers {
+    font-size: 1.8rem;
+    color: #e65100;
+    font-weight: 800;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-width: 40px;
+    text-align: center;
+    display: inline-block;
+  }
+
+  /* 當貼紙增加時的動畫 */
+  .bounce {
+    animation: bounceEffect 0.4s ease;
+  }
+
+  @keyframes bounceEffect {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.5); }
+    100% { transform: scale(1); }
+  }
+
+  /* 選關卡畫面 */
+  #level-selection {
+    max-width: 600px;
+    width: 100%;
+    display: block; /* 預設顯示 */
+  }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .level-btn {
+    background: white;
+    border: 2px solid var(--primary-color);
+    border-radius: 15px;
+    padding: 20px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 0 rgba(74, 144, 226, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .level-btn:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 rgba(74, 144, 226, 0.3);
+  }
+
+  .level-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .level-btn span {
+    font-size: 2rem;
+  }
+
+  /* 題目卡片 */
+  .card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    max-width: 600px;
+    width: 100%;
+    box-sizing: border-box;
+    display: none; /* 預設隱藏，等選關後顯示 */
+  }
+
+  .counter {
+    background: #f0f4f8;
+    padding: 5px 12px;
+    border-radius: 15px;
+    display: inline-block;
+    font-size: 0.9rem;
+    color: #555;
+    margin-bottom: 15px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+
+  h2 {
+    margin-top: 0;
+    font-size: 1.4rem;
+    line-height: 1.5;
+    color: #2c3e50;
+  }
+
+  input {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.2rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    margin: 15px 0;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+  }
+
+  button.submit-btn {
+    background: linear-gradient(to bottom, #4a90e2, #357abd);
+    color: white;
+    padding: 15px 24px;
+    font-size: 1.1rem;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #2a5d8f;
+    transition: transform 0.1s;
+  }
+
+  button.submit-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #2a5d8f;
+  }
+
+  #feedback {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    background-color: #f8f9fa;
+    min-height: 20px;
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .ok { color: var(--success-color); font-weight: bold; }
+  .wrong { color: var(--error-color); font-weight: bold; }
+
+  #finish {
+    text-align: center;
+  }
+
+  #medal {
+    font-size: 1.2rem;
+    margin-top: 20px;
+    color: #e65100;
+    font-weight: bold;
+    padding: 15px;
+    background: #fff3e0;
+    border-radius: 12px;
+    border: 2px dashed #ff9800;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 480px) {
+    h1 { font-size: 1.3rem; }
+    .card { padding: 20px; }
+    .level-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<h1>🧩 四年級推理闖關（6 關貼紙版）</h1>
+
+<div class="rules-box">
+  <p style="margin:0;">
+    ⭐️ 一開始先送你 <b>5 張入場貼紙</b>。<br>
+    ⭐️ 每題：答對 +1 張貼紙，答錯 −1 張貼紙。<br>
+    ⭐️ 挑戰失敗沒關係，貼紙不會少於 0 張！
+  </p>
+</div>
+
+<!-- 升級版貼紙顯示區 -->
+<div class="sticker-panel">
+  <span class="sticker-icon">⭐</span> 
+  <span>我的貼紙：</span>
+  <span id="stickers">5</span>
+</div>
+
+<!-- 選關卡區域 -->
+<div id="level-selection">
+  <h2 style="text-align:center; color:#444;">🚀 請選擇要挑戰的關卡：</h2>
+  <div class="level-grid">
+    <button class="level-btn" onclick="startGame(1)">
+      <span>1️⃣</span> 第 1 關
+    </button>
+    <button class="level-btn" onclick="startGame(2)">
+      <span>2️⃣</span> 第 2 關
+    </button>
+    <button class="level-btn" onclick="startGame(3)">
+      <span>3️⃣</span> 第 3 關
+    </button>
+    <button class="level-btn" onclick="startGame(4)">
+      <span>4️⃣</span> 第 4 關
+    </button>
+    <button class="level-btn" onclick="startGame(5)">
+      <span>5️⃣</span> 第 5 關
+    </button>
+    <button class="level-btn" onclick="startGame(6)">
+      <span>6️⃣</span> 第 6 關
+    </button>
+  </div>
+</div>
+
+<!-- 答題區域 (預設隱藏) -->
+<div class="card" id="quiz-card">
+  <div class="counter" id="progress"></div>
+  <h2 id="question"></h2>
+  <input id="answer" type="text" placeholder="輸入答案…" autocomplete="off" />
+  <button class="submit-btn" onclick="check()">送出答案</button>
+  <div id="feedback"></div>
+  <div style="margin-top:15px; text-align:right;">
+      <button onclick="location.reload()" style="background:none; border:none; color:#888; text-decoration:underline; cursor:pointer;">↩ 回到選單</button>
+  </div>
+</div>
+
+<!-- 結束畫面 -->
+<div class="card" id="finish" style="display:none;">
+  <h2>🎉 恭喜完成挑戰！</h2>
+  <p>這回合結束囉！</p>
+  <p>
+    你最後擁有的貼紙是：<br>
+    <b id="final-stickers" style="font-size: 3rem; color: #e65100; text-shadow:2px 2px 0px #ffe0b2;"></b> <span style="font-size:2rem">張</span> ⭐️
+  </p>
+  <p id="medal"></p>
+  <button class="submit-btn" onclick="location.reload()" style="margin-top:20px; background-color:#2e7d32;">再來玩一次</button>
+</div>
+
+<script>
+/* 60 題：四年級程度的生活推理／應用題 */
+const quizzes = [
+  // 1
+  {
+    q:"桌上有 4 顆一樣大的蘋果，要平均分給 2 個人，每個人分到幾顆？",
+    a:["2","2顆","2 顆","兩顆"],
+    exp:"4 顆平均分給 2 人，就是 4 ÷ 2 = 2。"
+  },
+  // 2
+  {
+    q:"三個人排隊：小文站在最前面，小強站在最後面。請問站在中間的是誰？（小文、小華、小強）",
+    a:["小華"],
+    exp:"前面是小文，最後是小強，只剩小華在中間。"
+  },
+  // 3
+  {
+    q:"姐姐比弟弟大 3 歲，今年姐姐 10 歲。請問弟弟幾歲？",
+    a:["7","7歲","7 歲"],
+    exp:"姐姐 10 歲，比弟弟大 3 歲，所以弟弟 10 − 3 = 7 歲。"
+  },
+  // 4
+  {
+    q:"一個鉛筆盒最多可以放 10 支鉛筆，現在裡面已經有 6 支。還能再放幾支？",
+    a:["4","4支","4 支"],
+    exp:"最多 10 支，已經有 6 支，還能放 10 − 6 = 4 支。"
+  },
+  // 5
+  {
+    q:"小華從 2 樓走樓梯到 5 樓，一共要走幾層樓？",
+    a:["3","3層","3 層"],
+    exp:"2→3→4→5，一共經過 3 層。"
+  },
+  // 6
+  {
+    q:"一節下課 10 分鐘，小明 10:20 下課，10:23 去上廁所。請問還剩幾分鐘就要上課？",
+    a:["7","7分鐘","7 分鐘"],
+    exp:"下課到 10:30 上課共 10 分鐘，他 10:23 去上廁所，離上課還有 7 分鐘。"
+  },
+  // 7
+  {
+    q:"一串氣球有紅色 5 顆、藍色 3 顆。全部幾顆？",
+    a:["8","8顆","8 顆"],
+    exp:"5 + 3 = 8。"
+  },
+  // 8
+  {
+    q:"教室裡有 6 張雙人桌。每張桌子可以坐 2 個人，最多可以坐幾個人？",
+    a:["12","12人","12 人"],
+    exp:"6 × 2 = 12。"
+  },
+  // 9
+  {
+    q:"媽媽有 20 元，要買每支 3 元的鉛筆，最多能買幾支？（只算完整支數）",
+    a:["6","6支","6 支"],
+    exp:"20 ÷ 3 = 6 餘 2，所以最多買 6 支。"
+  },
+  // 10
+  {
+    q:"甲、乙、丙三人比跑步，甲比乙快，乙比丙快。請問誰跑得最快？",
+    a:["甲"],
+    exp:"甲比乙快、乙比丙快，所以甲是最快的。"
+  },
+  // 11
+  {
+    q:"一輛公車上原本有 15 人，下一站下車 4 人，又上來 3 人。現在車上有幾人？",
+    a:["14","14人","14 人"],
+    exp:"15 − 4 + 3 = 14。"
+  },
+  // 12
+  {
+    q:"有 9 枝花，要平均插在 3 個花瓶裡，每個花瓶有幾枝？",
+    a:["3","3枝","3 枝","3支","3 支"],
+    exp:"9 ÷ 3 = 3。"
+  },
+  // 13
+  {
+    q:"校門口有一排樹，從左邊數，小美數到第 3 棵是榕樹；小強從右邊數，第 3 棵也是同一棵榕樹。這排樹一共有幾棵？",
+    a:["5","5棵","5 棵"],
+    exp:"左右各數 3 棵，中間那棵重複，所以是 5 棵。"
+  },
+  // 14
+  {
+    q:"一個便當 80 元，一杯飲料 20 元。小明買了 1 份便當和 2 杯飲料，一共要多少錢？",
+    a:["120","120元","120 元"],
+    exp:"80 + 20 + 20 = 120 元。"
+  },
+  // 15
+  {
+    q:"教室裡有 28 位學生，要分成每組 4 人，一共可以分成幾組？",
+    a:["7","7組","7 組"],
+    exp:"28 ÷ 4 = 7。"
+  },
+  // 16
+  {
+    q:"小華有一些貼紙，他給了小美 5 張，之後還剩 7 張。請問他原本有幾張？",
+    a:["12","12張","12 張"],
+    exp:"先給 5 張後剩 7 張，表示原本 5 + 7 = 12 張。"
+  },
+  // 17
+  {
+    q:"甲、乙、丙三人排成一排。甲說：「我前面有一個人。」丙說：「我後面也有一個人。」請問中間的是誰？",
+    a:["乙"],
+    exp:"前面有一人、後面有一人，所以乙在中間。"
+  },
+  // 18
+  {
+    q:"小綠走路去圖書館要 15 分鐘，10:10 出門，大約幾點會到？",
+    a:["10:25","1025","10點25分","10 點25分","10 點25 分"],
+    exp:"10:10 + 15 分鐘 = 10:25。"
+  },
+  // 19
+  {
+    q:"一支鉛筆 5 元，一本筆記本 15 元。買 2 支鉛筆和 1 本筆記本，一共要多少錢？",
+    a:["25","25元","25 元"],
+    exp:"5 × 2 + 15 = 25。"
+  },
+  // 20
+  {
+    q:"有一條長 12 公尺的繩子，剪成一半後，每段幾公尺？",
+    a:["6","6公尺","6 公尺"],
+    exp:"一半就是 12 ÷ 2 = 6 公尺。"
+  },
+  // 21
+  {
+    q:"今天是星期三，再過 2 天是星期幾？",
+    a:["星期五","禮拜五","週五"],
+    exp:"星期三往後數兩天是星期五。"
+  },
+  // 22
+  {
+    q:"一本故事書有 90 頁，小偉每天看 15 頁，要幾天才看完？（剛好看完）",
+    a:["6","6天","6 天"],
+    exp:"90 ÷ 15 = 6。"
+  },
+  // 23
+  {
+    q:"四年甲班有男生 14 人、女生 16 人。哪一種說法正確？\nA. 男生比較多\nB. 女生比較多\nC. 一樣多\n請輸入 A、B 或 C。",
+    a:["B","b"],
+    exp:"14 < 16，所以女生比較多，選 B。"
+  },
+  // 24
+  {
+    q:"三個兄弟一起分糖果，總共有 24 顆，要平分，請問每人幾顆？",
+    a:["8","8顆","8 顆"],
+    exp:"24 ÷ 3 = 8。"
+  },
+  // 25
+  {
+    q:"早上 8:30 出發去動物園，車程 40 分鐘，大約幾點會到？",
+    a:["9:10","910","9點10分","9 點10分"],
+    exp:"8:30 + 40 分鐘 = 9:10。"
+  },
+  // 26
+  {
+    q:"一個長方形橡皮擦，短邊長 2 公分、長邊長 5 公分。它的周長是多少公分？",
+    a:["14","14公分","14 公分"],
+    exp:"(2+5)×2 = 14 公分。"
+  },
+  // 27
+  {
+    q:"小明考試有 5 題，每題 20 分。他答對 4 題，請問他得幾分？",
+    a:["80","80分","80 分"],
+    exp:"4 題 × 20 分 = 80 分。"
+  },
+  // 28
+  {
+    q:"一個班上 30 個人，今天有 3 人請假。請問出席人數幾人？",
+    a:["27","27人","27 人"],
+    exp:"30 − 3 = 27。"
+  },
+  // 29
+  {
+    q:"一隻兔子 4 隻腳。兩隻兔子一共有幾隻腳？",
+    a:["8","8隻","8 隻"],
+    exp:"4 × 2 = 8。"
+  },
+  // 30
+  {
+    q:"兩個妹妹和一個哥哥一起去買冰，每人買 1 支，總共要買幾支？",
+    a:["3","3支","3 支"],
+    exp:"一共三個人，所以買 3 支。"
+  },
+  // 31
+  {
+    q:"小芳做勞作，1 個紙星星要用 3 張色紙。她要做 5 個紙星星，一共需要幾張色紙？",
+    a:["15","15張","15 張"],
+    exp:"3 × 5 = 15 張。"
+  },
+  // 32
+  {
+    q:"有 18 顆糖，要裝進每袋 4 顆的小袋子裡。可以裝滿幾袋？（只算裝「滿」的袋子）",
+    a:["4","4袋","4 袋"],
+    exp:"18 ÷ 4 = 4 餘 2，所以可以裝滿 4 袋。"
+  },
+  // 33
+  {
+    q:"一個長方形教室，左邊有 3 排桌子，右邊也有 3 排桌子，一共有幾排？",
+    a:["6","6排","6 排"],
+    exp:"3 + 3 = 6 排。"
+  },
+  // 34
+  {
+    q:"游泳池開放時間早上 9:00 到下午 5:00，一共開放幾小時？",
+    a:["8","8小時","8 小時"],
+    exp:"5 − 9 = 8 小時。"
+  },
+  // 35
+  {
+    q:"一本書每一頁都編號，從第 1 頁編到第 20 頁，一共有幾頁？",
+    a:["20","20頁","20 頁"],
+    exp:"從 1 到 20，一共 20 頁。"
+  },
+  // 36
+  {
+    q:"一個披薩切成 8 片，四個人要平均分享，每人可以吃幾片？",
+    a:["2","2片","2 片"],
+    exp:"8 ÷ 4 = 2。"
+  },
+  // 37
+  {
+    q:"小天每天練鋼琴 30 分鐘，連續練 4 天，一共練了幾分鐘？",
+    a:["120","120分鐘","120 分鐘"],
+    exp:"30 × 4 = 120 分鐘。"
+  },
+  // 38
+  {
+    q:"一輛腳踏車有 2 個輪子，4 輛腳踏車一共有幾個輪子？",
+    a:["8","8個","8 個"],
+    exp:"2 × 4 = 8。"
+  },
+  // 39
+  {
+    q:"一個書架有 5 層，每層可以放 10 本書。書架滿了之後，一共可以放幾本書？",
+    a:["50","50本","50 本"],
+    exp:"5 × 10 = 50。"
+  },
+  // 40
+  {
+    q:"學校運動會，一組接力賽要 4 個人。若有 20 個同學都參加接力賽，可以分成幾組？",
+    a:["5","5組","5 組"],
+    exp:"20 ÷ 4 = 5 組。"
+  },
+  // 41
+  {
+    q:"小華生日請客，一共 12 個同學。每盤披薩可以給 3 個人吃，要準備幾盤才夠？",
+    a:["4","4盤","4 盤"],
+    exp:"12 ÷ 3 = 4。"
+  },
+  // 42
+  {
+    q:"明明晚上 9:00 上床睡覺，早上 7:00 起床。他大約睡了幾個小時？",
+    a:["10","10小時","10 小時"],
+    exp:"從 9:00 到隔天 7:00 是 10 小時。"
+  },
+  // 43
+  {
+    q:"早上國語課 2 節、數學課 2 節，每一節是 40 分鐘。早上一共上課幾分鐘？",
+    a:["160","160分鐘","160 分鐘"],
+    exp:"4 節 × 40 分鐘 = 160 分鐘。"
+  },
+  // 44
+  {
+    q:"樂樂有 5 枚 10 元硬幣和 2 枚 50 元硬幣。他一共有多少錢？",
+    a:["150","150元","150 元"],
+    exp:"5×10=50 元，2×50=100 元，所以一共 150 元。"
+  },
+  // 45
+  {
+    q:"偉偉有 3 枚 50 元硬幣和 4 枚 10 元硬幣。他一共有多少錢？",
+    a:["190","190元","190 元"],
+    exp:"3×50=150 元，4×10=40 元，所以一共 190 元。"
+  },
+  // 46
+  {
+    q:"操場上有 4 排隊伍，每排有 7 個人。操場上一共有幾個人？",
+    a:["28","28人","28 人"],
+    exp:"4 × 7 = 28。"
+  },
+  // 47
+  {
+    q:"一盒麵包有 6 個，小米買了 3 盒。她一共有幾個麵包？",
+    a:["18","18個","18 個"],
+    exp:"6 × 3 = 18。"
+  },
+  // 48
+  {
+    q:"一節課 40 分鐘，下課 10 分鐘。上 3 節課加 2 次下課，一共幾分鐘？",
+    a:["140","140分鐘","140 分鐘"],
+    exp:"上課：3×40=120，下課：2×10=20，合計 140 分鐘。"
+  },
+  // 49
+  {
+    q:"小安早上 7:10 出門走路上學，7:25 到學校。請問他走路上學花了幾分鐘？",
+    a:["15","15分鐘","15 分鐘"],
+    exp:"7:10 到 7:25 是 15 分鐘。"
+  },
+  // 50
+  {
+    q:"一個口香糖 3 元，小明用 50 元買口香糖，最多可以買幾個？（只算完整的）",
+    a:["16","16個","16 個"],
+    exp:"50 ÷ 3 = 16 餘 2，所以最多買 16 個。"
+  },
+  // 51
+  {
+    q:"(6 + 4) × 3 的答案是多少？",
+    a:["30"],
+    exp:"先算括號：6+4=10，再算乘法：10×3=30。"
+  },
+  // 52
+  {
+    q:"12 ÷ 3 + 5，應該先做哪一個運算？（請回答：除法 或 加法）",
+    a:["除法"],
+    exp:"先乘除後加減，所以要先算除法。"
+  },
+  // 53
+  {
+    q:"(20 − 8) ÷ 4 的答案是多少？",
+    a:["3"],
+    exp:"先算括號：20−8=12，再算除法：12÷4=3。"
+  },
+  // 54
+  {
+    q:"0.7 和 0.56 哪一個比較大？",
+    a:["0.7"],
+    exp:"0.7 就是 0.70，比 0.56 大。"
+  },
+  // 55
+  {
+    q:"0.4 + 0.3 等於多少？",
+    a:["0.7"],
+    exp:"0.4 加 0.3 等於 0.7。"
+  },
+  // 56
+  {
+    q:"在 0 和 1 之間，哪一個最接近 0.3 和 0.4 的中間？（0.32、0.35、0.39）",
+    a:["0.35"],
+    exp:"0.3 和 0.4 的正中間是 0.35。"
+  },
+  // 57
+  {
+    q:"1 公里等於幾公尺？",
+    a:["1000","1000公尺","1000 m","1000m"],
+    exp:"1 公里 = 1000 公尺。"
+  },
+  // 58
+  {
+    q:"一條路長 2 公里，小華已經走了 500 公尺，他大約還要走幾公尺？",
+    a:["1500","1500公尺"],
+    exp:"2 公里 = 2000 公尺，2000 - 500 = 1500 公尺。"
+  },
+  // 59
+  {
+    q:"一條步道長 1.2 公里，等於幾公尺？",
+    a:["1200","1200公尺"],
+    exp:"1.2 × 1000 = 1200 公尺。"
+  },
+  // 60
+  {
+    q:"學校操場一圈 400 公尺，小明跑了 5 圈，他一共跑了幾公里？",
+    a:["2","2公里","2 km","2km"],
+    exp:"400 × 5 = 2000 公尺 = 2 公里。"
+  }
+];
+
+let index = 0;
+let stickers = 5;
+const startBonus = 5;
+
+// 增加鍵盤事件監聽
+document.getElementById("answer").addEventListener("keypress", function(event) {
+  if (event.key === "Enter") {
+    check();
+  }
+});
+
+// 開始遊戲（選擇關卡後呼叫）
+function startGame(level) {
+  // 設定開始題目索引
+  // 第 1 關: 0, 第 2 關: 10, ...
+  index = (level - 1) * 10;
+  
+  // 隱藏選單，顯示題目
+  document.getElementById("level-selection").style.display = "none";
+  document.getElementById("quiz-card").style.display = "block";
+  document.getElementById("finish").style.display = "none";
+  
+  // 初始化貼紙（每次重選關卡都重置為 5 張，避免作弊或混亂）
+  stickers = 5;
+  updateStickersDisplay();
+  
+  updateQuestion();
+}
+
+function updateQuestion(){
+  if(index >= quizzes.length){
+    // 全破的狀況
+    finishGame();
+    return;
+  }
+
+  const q = quizzes[index];
+  const level = Math.floor(index / 10) + 1;  
+  const inLevelIndex = index % 10 + 1;       
+
+  document.getElementById("progress").innerText = 
+    `第 ${level} 關｜第 ${inLevelIndex} / 10 題`;
+
+  document.getElementById("question").innerText = q.q;
+  document.getElementById("answer").value = "";
+  document.getElementById("feedback").innerHTML = "";
+  document.getElementById("answer").focus();
+}
+
+function finishGame() {
+  document.getElementById("quiz-card").style.display = "none";
+  document.getElementById("finish").style.display = "block";
+
+  const finalScore = stickers;
+  document.getElementById("final-stickers").innerText = finalScore;
+
+  let medalText = "";
+  // 稍微提高標準，因為現在滿分變多了
+  if(finalScore >= 50){
+    medalText = "🏅 傳說級金牌：你簡直是福爾摩斯再世，太厲害了！";
+  }else if(finalScore >= 35){
+    medalText = "🥈 超級銀牌：你的邏輯非常棒，繼續保持！";
+  }else if(finalScore >= 20){
+    medalText = "🥉 優秀銅牌：這是一次很棒的挑戰，你很努力喔！";
+  }else{
+    medalText = "⭐ 潛力新星：別灰心，多練習幾次就會變強的！";
+  }
+  document.getElementById("medal").innerText = medalText;
+}
+
+function updateStickersDisplay(){
+  const el = document.getElementById("stickers");
+  el.innerText = stickers;
+  
+  // 觸發動畫
+  el.classList.remove("bounce");
+  void el.offsetWidth; // 觸發重繪
+  el.classList.add("bounce");
+}
+
+function check(){
+  const input = document.getElementById("answer");
+  const fb  = document.getElementById("feedback");
+  const val = input.value.trim();
+  const item = quizzes[index];
+  
+  if (val === "") return; 
+
+  const correct = item.a.some(x => val === x);
+
+  if(correct){
+    stickers++;
+    fb.innerHTML = `<span class="ok">✔ 答對了！</span><br>${item.exp}<br><b>🎁 貼紙 +1</b>`;
+  }else{
+    stickers = Math.max(0, stickers - 1);
+    fb.innerHTML = `<span class="wrong">✘ 不對喔。</span><br>
+      正確答案是：<b>${item.a[0]}</b><br>${item.exp}
+      <br><b>😿 貼紙 -1</b>`;
+  }
+
+  updateStickersDisplay();
+  index++;
+  
+  input.disabled = true;
+  document.querySelector(".submit-btn").disabled = true;
+  
+  setTimeout(() => {
+    updateQuestion();
+    input.disabled = false;
+    document.querySelector(".submit-btn").disabled = false;
+    input.focus();
+  }, 2000); 
+}
+
+// 初始：只顯示貼紙
+updateStickersDisplay();
+</script>
+
+</body>
+</html>
